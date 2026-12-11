@@ -3,11 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Dobiss version (example 1.15)'
+        description: 'Dobiss version (auto in preview, or explicit version)'
         required: true
         type: string
+        default: auto
       library:
-        description: 'Optional pydobiss version (example 0.1.57)'
+        description: 'pydobiss version (empty = unchanged, auto in preview, or explicit version)'
         type: string
       preview:
         description: 'Preview without publishing'
