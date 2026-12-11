@@ -277,6 +277,7 @@ class HADobissCoverPosition(CoverEntity, RestoreEntity):
         self._travel_time_up = DEFAULT_COVER_TRAVELTIME
         self._unsubscribe_auto_updater = None
         self.tc = TravelCalculator(self._travel_time_down, self._travel_time_up)
+        self.tc.set_position(100)  # Preserve the initial fully closed estimate.
         self._external_signal = False
         self._last_up = False
         self._last_config_check = None
@@ -373,7 +374,7 @@ class HADobissCoverPosition(CoverEntity, RestoreEntity):
                 and old_state.attributes.get(ATTR_CURRENT_POSITION) is not None
             ):
                 self.tc.set_position(
-                    int(old_state.attributes.get(ATTR_CURRENT_POSITION))
+                    100 - int(old_state.attributes.get(ATTR_CURRENT_POSITION))
                 )
             self._last_up = old_state.attributes.get("last_up")
 
@@ -442,7 +443,7 @@ class HADobissCoverPosition(CoverEntity, RestoreEntity):
     @property
     def current_cover_position(self):
         """Return the current position of the cover."""
-        return self.tc.current_position()
+        return 100 - self.tc.current_position()  # Home Assistant reports percent open.
 
     async def async_set_cover_position(self, **kwargs):
         """Move the cover to a specific position."""
@@ -481,7 +482,7 @@ class HADobissCoverPosition(CoverEntity, RestoreEntity):
         _LOGGER.debug("set_position")
         """Move cover to a designated position."""
         self.check_times_changed()
-        current_position = self.tc.current_position()
+        current_position = self.current_cover_position
         _LOGGER.debug(
             "set_position :: current_position: %d, new_position: %d",
             current_position,
@@ -494,7 +495,7 @@ class HADobissCoverPosition(CoverEntity, RestoreEntity):
             command = SERVICE_OPEN_COVER
         if command is not None:
             self.start_auto_updater()
-            self.tc.start_travel(position)
+            self.tc.start_travel(100 - position)
             _LOGGER.debug("set_position :: command %s", command)
             await self._async_handle_command(command)
 
