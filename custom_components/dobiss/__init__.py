@@ -31,6 +31,8 @@ from .const import (
     KEY_API,
 )
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = ["light", "switch", "sensor", "cover", "binary_sensor", "climate", "number"]
