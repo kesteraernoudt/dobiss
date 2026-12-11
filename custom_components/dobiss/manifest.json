@@ -12,7 +12,7 @@
   "issue_tracker": "https://github.com/kesteraernoudt/dobiss/issues",
   "requirements": [
     "pydobiss==0.1.55",
-    "xknx==0.9.4"
+    "xknx==4.1.1"
   ],
   "ssdp": [],
   "version": "1.0.0",
