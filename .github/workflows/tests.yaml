@@ -10,6 +10,7 @@ permissions:
 env:
   DEFAULT_PYTHON: '3.12'
 
+# GitHub filters the target branch above. Each job also checks the source repository and branch.
 jobs:
   pre-commit:
     if: github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
