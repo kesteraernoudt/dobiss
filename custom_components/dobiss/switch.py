@@ -62,7 +62,7 @@ class HADobissSwitch(SwitchEntity):
     @property
     def icon(self):
         """Return the icon to use in the frontend."""
-        return ICON_FROM_DOBISS[self._dobissswitch.icons_id]
+        return ICON_FROM_DOBISS.get(self._dobissswitch.icons_id)
 
     async def async_added_to_hass(self):
         """Run when this Entity has been added to HA."""
