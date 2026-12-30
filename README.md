@@ -59,6 +59,15 @@ custom_components/dobiss/light.py
 
 ## Configuration is done in the UI
 
+### Optional toggle mode for covers
+
+Turn off timed covers and enable **Toggle mode for non-timed covers** in the integration options. The setting is off by default and applies to the whole configuration entry.
+
+Repeat Open or Close to stop, or use Toggle to stop an active command. When idle, Toggle uses the last direction. The integration remembers commands locally, so it can handle delayed or pulsed relay feedback. After a physical stop or an automatic end stop, the first repeated command may issue Stop. Use Stop to clear the remembered direction.
+
+**Check compatibility before enabling.** Matching names such as `Kitchen op` and `Kitchen neer` use the same two-output OFF stop as ordinary shutters. This also applies to Velux shades named this way. Leave the option off if any such shade requires both outputs ON to stop. Windows ending in ` open` keep their original handling.
+
+
 ## Debugging
 
 To get more debug info in the log, add this to your configuration.yaml file:

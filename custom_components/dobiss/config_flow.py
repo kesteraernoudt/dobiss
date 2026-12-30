@@ -14,6 +14,7 @@ import homeassistant.helpers.config_validation as cv
 from .const import (
     CONF_COVER_CLOSETIME,
     CONF_COVER_SET_END_POSITION,
+    CONF_COVER_TOGGLE_MODE,
     CONF_COVER_USE_TIMED,
     CONF_IGNORE_ZIGBEE_DEVICES,
     CONF_INVERT_BINARY_SENSOR,
@@ -22,6 +23,7 @@ from .const import (
     CONF_WEBSOCKET_TIMEOUT,
     DEFAULT_COVER_CLOSETIME,
     DEFAULT_COVER_SET_END_POSITION,
+    DEFAULT_COVER_TOGGLE_MODE,
     DEFAULT_COVER_USE_TIMED,
     DEFAULT_IGNORE_ZIGBEE_DEVICES,
     DEFAULT_INVERT_BINARY_SENSOR,
@@ -162,6 +164,12 @@ class DobissOptionsFlowHandler(config_entries.OptionsFlow):
                     CONF_COVER_USE_TIMED,
                     default=self.config_entry.options.get(
                         CONF_COVER_USE_TIMED, DEFAULT_COVER_USE_TIMED
+                    ),
+                ): cv.boolean,
+                vol.Optional(
+                    CONF_COVER_TOGGLE_MODE,
+                    default=self.config_entry.options.get(
+                        CONF_COVER_TOGGLE_MODE, DEFAULT_COVER_TOGGLE_MODE
                     ),
                 ): cv.boolean,
                 vol.Required(

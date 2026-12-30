@@ -25,10 +25,12 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_COVER_CLOSETIME,
     CONF_COVER_SET_END_POSITION,
+    CONF_COVER_TOGGLE_MODE,
     CONF_COVER_USE_TIMED,
     CONF_IGNORE_ZIGBEE_DEVICES,
     CONF_TRAVELLING_TIME_DOWN,
     CONF_TRAVELLING_TIME_UP,
+    DEFAULT_COVER_TOGGLE_MODE,
     DEFAULT_COVER_TRAVELTIME,
     DOMAIN,
     KEY_API,
@@ -65,7 +67,21 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
                         and not config_entry.options.get(CONF_COVER_USE_TIMED)
                     )
                 ):
-                    entities.append(HADobissCover(d, d.buddy, config_entry))
+                    # Some ordinary shutters use the same suffixes as Velux shades.
+                    paired_shutter = (
+                        d.name.endswith(" op")
+                        and d.buddy.name == d.name[:-3] + " neer"
+                    )
+                    if (
+                        config_entry.options.get(
+                            CONF_COVER_TOGGLE_MODE, DEFAULT_COVER_TOGGLE_MODE
+                        )
+                        and config_entry.options.get(CONF_COVER_USE_TIMED) is False
+                        and (paired_shutter or not d.name.endswith((" op", " open")))
+                    ):
+                        entities.append(HADobissCoverToggle(d, d.buddy, config_entry))
+                    else:
+                        entities.append(HADobissCover(d, d.buddy, config_entry))
                 else:
                     entities.append(HADobissCoverPosition(d, d.buddy, config_entry))
     if entities:
@@ -252,6 +268,58 @@ class HADobissCover(CoverEntity, RestoreEntity):
             await wait(
                 [create_task(self._up.turn_off()), create_task(self._down.turn_off())]
             )
+
+
+class HADobissCoverToggle(HADobissCover):
+    """Optional command-based toggle mode for non-timed shutters."""
+
+    def __init__(self, up: DobissSwitch, down: DobissSwitch, config_entry):
+        """Initialize the original cover and remember the last movement command."""
+        super().__init__(up, down, config_entry)
+        # Keep the original display name, but use the two-relay OFF stop.
+        self._is_velux = False
+        self._moving = None
+
+    @property
+    def extra_state_attributes(self):
+        """Expose the command state separately from actual relay feedback."""
+        attr = super().extra_state_attributes
+        attr["toggle_mode"] = True
+        attr["toggle_command_direction"] = self._moving
+        return attr
+
+    async def async_open_cover(self, **kwargs):
+        """Open, or stop when the last active command was open."""
+        if self._moving == "up":
+            await self.async_stop_cover(**kwargs)
+            return
+        self._moving = "up"
+        self._last_up = True
+        await super().async_open_cover(**kwargs)
+        self.async_write_ha_state()
+
+    async def async_close_cover(self, **kwargs):
+        """Close, or stop when the last active command was close."""
+        if self._moving == "down":
+            await self.async_stop_cover(**kwargs)
+            return
+        self._moving = "down"
+        self._last_up = False
+        await super().async_close_cover(**kwargs)
+        self.async_write_ha_state()
+
+    async def async_stop_cover(self, **kwargs):
+        """Stop using the original Dobiss relay commands."""
+        self._moving = None
+        await super().async_stop_cover(**kwargs)
+        self.async_write_ha_state()
+
+    async def async_toggle(self, **kwargs):
+        """Stop an active command, otherwise toggle the last direction."""
+        if self._moving is not None:
+            await self.async_stop_cover(**kwargs)
+            return
+        await super().async_toggle(**kwargs)
 
 
 class HADobissCoverPosition(CoverEntity, RestoreEntity):
