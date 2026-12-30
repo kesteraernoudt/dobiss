@@ -26,7 +26,11 @@
           "ignore_zigbee_devices": "Ignore Zigbee devices",
           "send_end_position_cover": "Set Cover End position after move",
           "cover_closetime": "Time it takes for covers to close completely (0 to disable)",
+          "cover_toggle_mode": "Toggle mode for non-timed covers",
           "use_timed_covers": "Configure supported covers as timed covers"
+        },
+        "data_description": {
+          "cover_toggle_mode": "Repeat Open or Close to stop. Enable only if all matching op/neer pairs can stop by switching both outputs off. This includes Velux shades with those names."
         }
       }
     }
